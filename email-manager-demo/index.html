@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多邮箱管理系统 - 在线演示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .provider-outlook { background: linear-gradient(135deg, #0078d4, #106ebe); }
+        .provider-163 { background: linear-gradient(135deg, #e60012, #ff4757); }
+        .provider-aliyun { background: linear-gradient(135deg, #ff6a00, #ff8c00); }
+        
+        .email-item {
+            transition: all 0.2s ease;
+        }
+        
+        .email-item:hover {
+            background: #f8fafc;
+            border-left-color: #3b82f6;
+        }
+        
+        .modal-enter {
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.4s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .typing-effect::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .feature-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .scroll-hidden::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .email-content-preview {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-envelope text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">多邮箱管理系统</h1>
+                        <span class="text-xs text-gray-500">在线演示版</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="#features" class="text-gray-600 hover:text-gray-900 text-sm font-medium">功能介绍</a>
+                    <a href="#demo" class="text-gray-600 hover:text-gray-900 text-sm font-medium">界面预览</a>
+                    <button onclick="showLoginModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+                        立即体验
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-bg text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="slide-in">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full text-sm mb-6">
+                        <span class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></span>
+                        支持 Outlook / 163 / 阿里邮箱
+                    </div>
+                    <h2 class="text-5xl font-bold mb-6 leading-tight">
+                        一个页面<br/>管理所有邮箱
+                    </h2>
+                    <p class="text-xl text-white/80 mb-8">
+                        告别频繁切换邮箱账号的烦恼。实时同步、统一收件、快速回复，让邮件管理更高效。
+                    </p>
+                    <div class="flex gap-4">
+                        <button onclick="scrollToDemo()" class="bg-white text-purple-600 px-6 py-3 rounded-xl font-semibold hover:bg-gray-100 transition">
+                            <i class="fas fa-play mr-2"></i>查看演示
+                        </button>
+                        <a href="https://github.com" target="_blank" class="border border-white/30 text-white px-6 py-3 rounded-xl font-semibold hover:bg-white/10 transition">
+                            <i class="fab fa-github mr-2"></i>获取源码
+                        </a>
+                    </div>
+                    
+                    <div class="mt-10 flex items-center gap-8">
+                        <div>
+                            <div class="text-3xl font-bold">3+</div>
+                            <div class="text-white/60 text-sm">邮箱类型</div>
+                        </div>
+                        <div class="w-px h-12 bg-white/20"></div>
+                        <div>
+                            <div class="text-3xl font-bold">实时</div>
+                            <div class="text-white/60 text-sm">邮件同步</div>
+                        </div>
+                        <div class="w-px h-12 bg-white/20"></div>
+                        <div>
+                            <div class="text-3xl font-bold">Docker</div>
+                            <div class="text-white/60 text-sm">一键部署</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 预览卡片 -->
+                <div class="relative">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 transform rotate-2 hover:rotate-0 transition duration-500">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 provider-outlook rounded-lg flex items-center justify-center text-white text-sm">
+                                    <i class="fab fa-microsoft"></i>
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-gray-900">工作邮箱</div>
+                                    <div class="text-xs text-gray-500">work@outlook.com</div>
+                                </div>
+                            </div>
+                            <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">3</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                                <div class="flex justify-between items-start mb-1">
+                                    <span class="font-medium text-sm text-gray-900">项目进度汇报</span>
+                                    <span class="text-xs text-gray-500">10:30</span>
+                                </div>
+                                <p class="text-xs text-gray-600 email-content-preview">本周完成了前端页面设计，后端API开发进度80%...</p>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg border-l-4 border-transparent">
+                                <div class="flex justify-between items-start mb-1">
+                                    <span class="font-medium text-sm text-gray-900">会议邀请：季度总结</span>
+                                    <span class="text-xs text-gray-500">昨天</span>
+                                </div>
+                                <p class="text-xs text-gray-600 email-content-preview">邀请您参加本周五下午的季度总结会议...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 absolute -bottom-8 -left-8 transform -rotate-3 hover:rotate-0 transition duration-500 w-4/5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-8 h-10 provider-163 rounded-lg flex items-center justify-center text-white text-xs font-bold">
+                                163
+                            </div>
+                            <div>
+                                <div class="font-semibold text-sm text-gray-900">个人邮箱</div>
+                                <div class="text-xs text-gray-500">2 封未读</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能介绍 -->
+    <section id="features" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">强大而简洁的功能</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">专为多邮箱用户设计，提供完整的邮件管理体验</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl p-8 shadow-lg card-hover">
+                    <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-inbox text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">统一收件箱</h3>
+                    <p class="text-gray-600">在一个页面查看所有邮箱的未读邮件，无需频繁切换账号，一目了然掌握所有邮件动态。</p>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-8 shadow-lg card-hover">
+                    <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-sync-alt text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">实时同步</h3>
+                    <p class="text-gray-600">自动定时同步所有邮箱邮件，支持手动刷新，确保你不会错过任何重要邮件。</p>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-8 shadow-lg card-hover">
+                    <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-reply-all text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">完整邮件操作</h3>
+                    <p class="text-gray-600">支持查看、回复、转发、删除等完整邮件操作，满足日常邮件处理的所有需求。</p>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-8 shadow-lg card-hover">
+                    <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-shield-alt text-orange-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">安全加密</h3>
+                    <p class="text-gray-600">邮箱密码使用 AES-256 加密存储，JWT 身份认证，确保你的邮箱信息安全。</p>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-8 shadow-lg card-hover">
+                    <div class="w-14 h-14 bg-pink-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fas fa-mobile-alt text-pink-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">响应式设计</h3>
+                    <p class="text-gray-600">完美适配桌面、平板、手机等各种设备，随时随地管理你的邮件。</p>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-8 shadow-lg card-hover">
+                    <div class="w-14 h-14 bg-cyan-100 rounded-xl flex items-center justify-center mb-6">
+                        <i class="fab fa-docker text-cyan-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Docker 部署</h3>
+                    <p class="text-gray-600">提供完整的 Docker 部署方案，一键启动，轻松部署到你的云服务器。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 界面演示 -->
+    <section id="demo" class="py-20 bg-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">界面预览</h2>
+                <p class="text-gray-600">简洁直观的用户界面，轻松管理多个邮箱</p>
+            </div>
+            
+            <!-- 演示控制按钮 -->
+            <div class="flex justify-center gap-4 mb-8">
+                <button onclick="showView('dashboard')" id="btn-dashboard" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">
+                    <i class="fas fa-th-large mr-2"></i>主界面
+                </button>
+                <button onclick="showView('login')" id="btn-login" class="px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50">
+                    <i class="fas fa-sign-in-alt mr-2"></i>登录页
+                </button>
+                <button onclick="showView('compose')" id="btn-compose" class="px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50">
+                    <i class="fas fa-pen mr-2"></i>写信
+                </button>
+                <button onclick="showView('detail')" id="btn-detail" class="px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50">
+                    <i class="fas fa-envelope-open mr-2"></i>邮件详情
+                </button>
+            </div>
+            
+            <!-- 演示区域 -->
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden" style="min-height: 600px;">
+                
+                <!-- 主界面演示 -->
+                <div id="view-dashboard" class="p-6">
+                    <!-- 顶部导航 -->
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-envelope text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900">多邮箱管理系统</h3>
+                                <p class="text-xs text-gray-500">3 个账户 | 7 封未读</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50">
+                                <i class="fas fa-sync-alt mr-1"></i>刷新
+                            </button>
+                            <button onclick="showComposeModal()" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
+                                <i class="fas fa-plus mr-1"></i>写邮件
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 邮箱卡片网格 -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Outlook 邮箱 -->
+                        <div class="border rounded-xl overflow-hidden card-hover">
+                            <div class="p-4 border-b">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 provider-outlook rounded-lg flex items-center justify-center text-white">
+                                            <i class="fab fa-microsoft"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-sm">工作邮箱</div>
+                                            <div class="text-xs text-gray-500">work@outlook.com</div>
+                                        </div>
+                                    </div>
+                                    <span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">3</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 text-xs text-green-600">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    已连接
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="email-item p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500 cursor-pointer" onclick="showEmailDetail('outlook', 0)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">项目经理</span>
+                                        <span class="text-xs text-gray-500">10:30</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">项目进度汇报</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">本周完成了前端页面设计，后端API开发进度80%，预计下周可以进行联调测试...</p>
+                                </div>
+                                <div class="email-item p-3 rounded-lg border-l-4 border-transparent cursor-pointer" onclick="showEmailDetail('outlook', 1)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">HR部门</span>
+                                        <span class="text-xs text-gray-500">昨天</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">会议邀请：季度总结</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">邀请您参加本周五下午2点的季度总结会议，地点：会议室A...</p>
+                                </div>
+                                <div class="email-item p-3 rounded-lg border-l-4 border-transparent cursor-pointer" onclick="showEmailDetail('outlook', 2)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">技术支持</span>
+                                        <span class="text-xs text-gray-500">2天前</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">服务器维护通知</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">计划于本周末进行服务器维护，预计维护时间2小时...</p>
+                                </div>
+                            </div>
+                            <div class="p-3 border-t bg-gray-50 text-xs text-gray-500 text-center">
+                                同步于 2 分钟前
+                            </div>
+                        </div>
+                        
+                        <!-- 163 邮箱 -->
+                        <div class="border rounded-xl overflow-hidden card-hover">
+                            <div class="p-4 border-b">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 provider-163 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+                                            163
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-sm">个人邮箱</div>
+                                            <div class="text-xs text-gray-500">user@163.com</div>
+                                        </div>
+                                    </div>
+                                    <span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">2</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 text-xs text-green-600">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    已连接
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="email-item p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500 cursor-pointer" onclick="showEmailDetail('163', 0)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">阿里云</span>
+                                        <span class="text-xs text-gray-500">09:15</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">您的订单已发货</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">您购买的云服务器ECS已创建成功，实例ID：i-bp1... </p>
+                                </div>
+                                <div class="email-item p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500 cursor-pointer" onclick="showEmailDetail('163', 1)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">GitHub</span>
+                                        <span class="text-xs text-gray-500">昨天</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">Security alert for your repository</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">We found a potential security vulnerability in one of your dependencies...</p>
+                                </div>
+                            </div>
+                            <div class="p-3 border-t bg-gray-50 text-xs text-gray-500 text-center">
+                                同步于 5 分钟前
+                            </div>
+                        </div>
+                        
+                        <!-- 阿里邮箱 -->
+                        <div class="border rounded-xl overflow-hidden card-hover">
+                            <div class="p-4 border-b">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 provider-aliyun rounded-lg flex items-center justify-center text-white">
+                                            <i class="fab fa-alipay"></i>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-sm">企业邮箱</div>
+                                            <div class="text-xs text-gray-500">admin@company.com</div>
+                                        </div>
+                                    </div>
+                                    <span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">2</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 text-xs text-green-600">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    已连接
+                                </div>
+                            </div>
+                            <div class="p-4 space-y-3">
+                                <div class="email-item p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500 cursor-pointer" onclick="showEmailDetail('aliyun', 0)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">财务部</span>
+                                        <span class="text-xs text-gray-500">昨天</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">报销审批通过</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">您的差旅报销申请已审批通过，金额：¥2,350.00...</p>
+                                </div>
+                                <div class="email-item p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500 cursor-pointer" onclick="showEmailDetail('aliyun', 1)">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="font-medium text-sm">行政部</span>
+                                        <span class="text-xs text-gray-500">3天前</span>
+                                    </div>
+                                    <div class="font-medium text-sm text-gray-900 mb-1">办公用品采购通知</div>
+                                    <p class="text-xs text-gray-600 email-content-preview">本月办公用品采购清单已整理完成，请查收附件...</p>
+                                </div>
+                            </div>
+                            <div class="p-3 border-t bg-gray-50 text-xs text-gray-500 text-center">
+                                同步于 1 分钟前
+                            </div>
+                        </div>
+                        
+                        <!-- 添加新邮箱卡片 -->
+                        <button onclick="showAddAccountModal()" class="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center justify-center text-gray-500 hover:border-blue-500 hover:text-blue-500 transition min-h-[300px]">
+                            <i class="fas fa-plus text-4xl mb-3"></i>
+                            <span class="font-medium">添加新邮箱</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 登录页演示 -->
+                <div id="view-login" class="hidden p-6">
+                    <div class="max-w-md mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-8">
+                            <div class="text-center mb-8">
+                                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-envelope text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900">多邮箱管理系统</h3>
+                                <p class="text-gray-500 text-sm mt-2">统一管理 Outlook、163、阿里邮箱</p>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                                    <input type="text" value="admin" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                                    <input type="password" value="********" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" readonly>
+                                </div>
+                                <button class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+                                    登录
+                                </button>
+                            </div>
+                            
+                            <div class="mt-6 text-center text-xs text-gray-500">
+                                默认账户: admin / admin123
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 写信演示 -->
+                <div id="view-compose" class="hidden p-6">
+                    <div class="max-w-2xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                            <div class="px-6 py-4 border-b flex items-center justify-between">
+                                <h3 class="text-lg font-bold">写邮件</h3>
+                                <button class="text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="p-6 space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">发件账户</label>
+                                    <select class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option>工作邮箱 (work@outlook.com)</option>
+                                        <option>个人邮箱 (user@163.com)</option>
+                                        <option>企业邮箱 (admin@company.com)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">收件人</label>
+                                    <input type="text" placeholder="recipient@example.com" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">主题</label>
+                                    <input type="text" placeholder="邮件主题" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">内容</label>
+                                    <textarea rows="6" placeholder="请输入邮件内容..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button class="px-3 py-2 border rounded-lg text-sm hover:bg-gray-50">
+                                        <i class="fas fa-paperclip mr-1"></i>添加附件
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-2">
+                                <button class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-100">取消</button>
+                                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
+                                    <i class="fas fa-paper-plane mr-1"></i>发送
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 邮件详情演示 -->
+                <div id="view-detail" class="hidden p-6">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                            <div class="px-6 py-4 border-b">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <h3 class="text-lg font-bold mb-2">项目进度汇报</h3>
+                                        <div class="space-y-1 text-sm text-gray-600">
+                                            <div><span class="text-gray-500">发件人:</span> 项目经理 &lt;pm@company.com&gt;</div>
+                                            <div><span class="text-gray-500">时间:</span> 2024年3月12日 10:30</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50">
+                                            <i class="fas fa-reply mr-1"></i>回复
+                                        </button>
+                                        <button class="px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50">
+                                            <i class="fas fa-share mr-1"></i>转发
+                                        </button>
+                                        <button class="px-3 py-1.5 border rounded-lg text-sm text-red-600 hover:bg-red-50">
+                                            <i class="fas fa-trash mr-1"></i>删除
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="prose max-w-none">
+                                    <p>各位同事，</p>
+                                    <p>本周项目进展顺利，具体汇报如下：</p>
+                                    <p><strong>1. 前端开发</strong></p>
+                                    <ul class="list-disc pl-5">
+                                        <li>完成了用户管理页面的设计和开发</li>
+                                        <li>实现了数据可视化图表组件</li>
+                                        <li>优化了移动端适配</li>
+                                    </ul>
+                                    <p><strong>2. 后端开发</strong></p>
+                                    <ul class="list-disc pl-5">
+                                        <li>API开发进度80%</li>
+                                        <li>数据库设计完成</li>
+                                        <li>单元测试覆盖率60%</li>
+                                    </ul>
+                                    <p><strong>3. 下周计划</strong></p>
+                                    <ul class="list-disc pl-5">
+                                        <li>完成前后端联调</li>
+                                        <li>进行系统集成测试</li>
+                                        <li>准备上线文档</li>
+                                    </ul>
+                                    <p>如有任何问题，请随时联系我。</p>
+                                    <p>谢谢！</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 支持的邮箱 -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">支持的邮箱</h2>
+                <p class="text-gray-600">持续增加对更多邮箱提供商的支持</p>
+            </div>
+            
+            <div class="flex justify-center gap-8 flex-wrap">
+                <div class="flex items-center gap-3 px-6 py-4 bg-white rounded-xl shadow-md">
+                    <div class="w-12 h-12 provider-outlook rounded-lg flex items-center justify-center text-white text-xl">
+                        <i class="fab fa-microsoft"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">Outlook</div>
+                        <div class="text-xs text-gray-500">Hotmail / Live</div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 px-6 py-4 bg-white rounded-xl shadow-md">
+                    <div class="w-12 h-12 provider-163 rounded-lg flex items-center justify-center text-white font-bold">
+                        163
+                    </div>
+                    <div>
+                        <div class="font-bold">163邮箱</div>
+                        <div class="text-xs text-gray-500">网易邮箱</div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 px-6 py-4 bg-white rounded-xl shadow-md">
+                    <div class="w-12 h-12 provider-aliyun rounded-lg flex items-center justify-center text-white text-xl">
+                        <i class="fab fa-alipay"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">阿里邮箱</div>
+                        <div class="text-xs text-gray-500">阿里云邮箱</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 部署方式 -->
+    <section class="py-20 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">一键 Docker 部署</h2>
+                    <p class="text-gray-400 mb-8">提供完整的 Docker 部署方案，只需几条命令即可在你的云服务器上运行。</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 font-bold">1</div>
+                            <div>
+                                <div class="font-semibold">克隆项目</div>
+                                <code class="text-sm text-gray-400">git clone &lt;repo&gt; && cd multi-email-manager</code>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 font-bold">2</div>
+                            <div>
+                                <div class="font-semibold">配置环境</div>
+                                <code class="text-sm text-gray-400">cp .env.example .env && nano .env</code>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 font-bold">3</div>
+                            <div>
+                                <div class="font-semibold">启动服务</div>
+                                <code class="text-sm text-gray-400">docker-compose up -d</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-2xl p-6 font-mono text-sm">
+                    <div class="flex items-center gap-2 mb-4 text-gray-500">
+                        <i class="fas fa-terminal"></i>
+                        <span>terminal</span>
+                    </div>
+                    <div class="space-y-2 text-gray-300">
+                        <div><span class="text-green-400">$</span> git clone https://github.com/...</div>
+                        <div><span class="text-green-400">$</span> cd multi-email-manager</div>
+                        <div><span class="text-green-400">$</span> sudo bash deploy.sh</div>
+                        <div class="text-gray-500">========================================</div>
+                        <div class="text-gray-500">  多邮箱管理系统部署完成！</div>
+                        <div class="text-gray-500">========================================</div>
+                        <div class="text-gray-500">  访问地址: http://192.168.1.100</div>
+                        <div class="text-gray-500">  默认账户: admin / admin123</div>
+                        <div class="text-gray-500">========================================</div>
+                        <div><span class="text-green-400">$</span> <span class="typing-effect"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 py-12 border-t">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-envelope text-white text-sm"></i>
+                    </div>
+                    <span class="font-bold text-gray-900">多邮箱管理系统</span>
+                </div>
+                <div class="text-gray-500 text-sm">
+                    开源项目 · 免费使用 · 自主部署
+                </div>
+                <div class="flex gap-4">
+                    <a href="#" class="text-gray-400 hover:text-gray-600">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-book text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 弹窗遮罩 -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden" onclick="closeAllModals()"></div>
+
+    <!-- 登录弹窗 -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md modal-enter">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-envelope text-white text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">登录</h3>
+                <p class="text-gray-500 text-sm mt-2">演示账户: admin / admin123</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                    <input type="text" id="login-username" value="admin" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                    <input type="password" id="login-password" value="admin123" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <button onclick="doLogin()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+                    登录
+                </button>
+                <button onclick="closeAllModals()" class="w-full border py-2 rounded-lg font-medium hover:bg-gray-50 transition">
+                    取消
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 写信弹窗 -->
+    <div id="compose-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl modal-enter">
+            <div class="px-6 py-4 border-b flex items-center justify-between">
+                <h3 class="text-lg font-bold">写邮件</h3>
+                <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">发件账户</label>
+                    <select class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option>工作邮箱 (work@outlook.com)</option>
+                        <option>个人邮箱 (user@163.com)</option>
+                        <option>企业邮箱 (admin@company.com)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">收件人</label>
+                    <input type="text" placeholder="recipient@example.com" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">主题</label>
+                    <input type="text" placeholder="邮件主题" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">内容</label>
+                    <textarea rows="5" placeholder="请输入邮件内容..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-2">
+                <button onclick="closeAllModals()" class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-100">取消</button>
+                <button onclick="showToast('演示模式：邮件发送功能仅展示')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
+                    <i class="fas fa-paper-plane mr-1"></i>发送
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加邮箱弹窗 -->
+    <div id="add-account-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter">
+            <div class="px-6 py-4 border-b flex items-center justify-between">
+                <h3 class="text-lg font-bold">添加邮箱账户</h3>
+                <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">邮箱提供商</label>
+                    <select class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">选择提供商</option>
+                        <option value="outlook">Outlook / Hotmail</option>
+                        <option value="163">163邮箱</option>
+                        <option value="aliyun">阿里邮箱</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">邮箱地址</label>
+                    <input type="email" placeholder="your@email.com" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">密码 / 授权码</label>
+                    <input type="password" placeholder="请输入密码或授权码" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <p class="text-xs text-blue-600 mt-1">163/阿里邮箱需要使用授权码，而非登录密码</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">显示名称（可选）</label>
+                    <input type="text" placeholder="我的邮箱" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t bg-gray-50 flex justify-end gap-2">
+                <button onclick="closeAllModals()" class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-100">取消</button>
+                <button onclick="showToast('演示模式：添加邮箱功能仅展示')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 邮件详情弹窗 -->
+    <div id="email-detail-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden modal-enter">
+            <div class="px-6 py-4 border-b">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold mb-2" id="detail-subject">邮件主题</h3>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <div><span class="text-gray-500">发件人:</span> <span id="detail-from">发件人</span></div>
+                            <div><span class="text-gray-500">时间:</span> <span id="detail-date">时间</span></div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50">
+                            <i class="fas fa-reply mr-1"></i>回复
+                        </button>
+                        <button onclick="closeAllModals()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[60vh]" id="detail-content">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg z-50 hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        // 邮件数据
+        const emailData = {
+            outlook: [
+                { subject: '项目进度汇报', from: '项目经理 <pm@company.com>', date: '2024年3月12日 10:30', content: '<p>各位同事，</p><p>本周项目进展顺利，具体汇报如下：</p><p><strong>1. 前端开发</strong></p><ul><li>完成了用户管理页面的设计和开发</li><li>实现了数据可视化图表组件</li><li>优化了移动端适配</li></ul><p><strong>2. 后端开发</strong></p><ul><li>API开发进度80%</li><li>数据库设计完成</li><li>单元测试覆盖率60%</li></ul>' },
+                { subject: '会议邀请：季度总结', from: 'HR部门 <hr@company.com>', date: '2024年3月11日 14:00', content: '<p>邀请您参加本周五下午2点的季度总结会议。</p><p>会议地点：会议室A</p><p>会议议程：</p><ul><li>季度业绩回顾</li><li>下季度目标设定</li><li>团队建设讨论</li></ul>' },
+                { subject: '服务器维护通知', from: '技术支持 <support@company.com>', date: '2024年3月10日 09:00', content: '<p>计划于本周末进行服务器维护，预计维护时间2小时。</p><p>维护时间：周六凌晨 2:00 - 4:00</p><p>影响范围：内部系统可能暂时无法访问</p>' }
+            ],
+            '163': [
+                { subject: '您的订单已发货', from: '阿里云 <noreply@aliyun.com>', date: '2024年3月12日 09:15', content: '<p>尊敬的用户，</p><p>您购买的云服务器ECS已创建成功。</p><p>实例ID：i-bp1xxxxxxxxxx</p><p>公网IP：47.xxx.xxx.xxx</p><p>登录密码请查看站内信。</p>' },
+                { subject: 'Security alert for your repository', from: 'GitHub <noreply@github.com>', date: '2024年3月11日 03:20', content: '<p>We found a potential security vulnerability in one of your dependencies.</p><p>Affected repository: my-project</p><p>Package: lodash</p><p>Recommended action: Update to version 4.17.21 or later</p>' }
+            ],
+            aliyun: [
+                { subject: '报销审批通过', from: '财务部 <finance@company.com>', date: '2024年3月11日 16:30', content: '<p>您好，</p><p>您的差旅报销申请已审批通过。</p><p>报销单号：BX20240311001</p><p>报销金额：¥2,350.00</p><p>预计到账时间：3个工作日内</p>' },
+                { subject: '办公用品采购通知', from: '行政部 <admin@company.com>', date: '2024年3月9日 11:00', content: '<p>各位同事，</p><p>本月办公用品采购清单已整理完成，请查收附件。</p><p>如有需要补充的物品，请于本周五前联系行政部。</p>' }
+            ]
+        };
+
+        // 切换视图
+        function showView(viewName) {
+            // 隐藏所有视图
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-compose').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+            
+            // 重置按钮样式
+            document.getElementById('btn-dashboard').className = 'px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50';
+            document.getElementById('btn-login').className = 'px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50';
+            document.getElementById('btn-compose').className = 'px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50';
+            document.getElementById('btn-detail').className = 'px-4 py-2 rounded-lg bg-white text-gray-700 text-sm font-medium hover:bg-gray-50';
+            
+            // 显示选中视图
+            document.getElementById('view-' + viewName).classList.remove('hidden');
+            document.getElementById('btn-' + viewName).className = 'px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium';
+        }
+
+        // 显示弹窗
+        function showLoginModal() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function showComposeModal() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('compose-modal').classList.remove('hidden');
+        }
+
+        function showAddAccountModal() {
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('add-account-modal').classList.remove('hidden');
+        }
+
+        function showEmailDetail(provider, index) {
+            const email = emailData[provider][index];
+            document.getElementById('detail-subject').textContent = email.subject;
+            document.getElementById('detail-from').textContent = email.from;
+            document.getElementById('detail-date').textContent = email.date;
+            document.getElementById('detail-content').innerHTML = email.content;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('email-detail-modal').classList.remove('hidden');
+        }
+
+        // 关闭所有弹窗
+        function closeAllModals() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('compose-modal').classList.add('hidden');
+            document.getElementById('add-account-modal').classList.add('hidden');
+            document.getElementById('email-detail-modal').classList.add('hidden');
+        }
+
+        // 登录
+        function doLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (username === 'admin' && password === 'admin123') {
+                showToast('登录成功！');
+                closeAllModals();
+                showView('dashboard');
+                document.getElementById('btn-dashboard').click();
+            } else {
+                showToast('用户名或密码错误');
+            }
+        }
+
+        // Toast 提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 滚动到演示区域
+        function scrollToDemo() {
+            document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ESC 关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAllModals();
+            }
+        });
+    </script>
+</body>
+</html>
